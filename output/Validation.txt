@@ -1,0 +1,8 @@
+Odisha_Asset_Audit_Tracker.xlsx: no cached formula errors
+Odisha_Asset_Audit_Tracker.xlsx: data checks passed
+Bihar_Asset_Audit_Example.xlsx: no cached formula errors
+Bihar_Asset_Audit_Example.xlsx: data checks passed
+validation_fixture.xlsx: no cached formula errors
+Edge cases: duplicate KEY, later revisit, timestamp tie, missing asset ID / KEY, missing GPS, unvisited GP and 2/3 coverage passed
+validation_fixture.xlsx: data checks passed
+Nine sheets; data first; no external links, dummy formulas, unsupported wrappers or broken references

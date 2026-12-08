@@ -1,0 +1,1979 @@
+{
+  "survey": [
+    {
+      "type": "start",
+      "name": "starttime"
+    },
+    {
+      "type": "end",
+      "name": "endtime"
+    },
+    {
+      "type": "deviceid",
+      "name": "deviceid"
+    },
+    {
+      "type": "phonenumber",
+      "name": "devicephonenum"
+    },
+    {
+      "type": "calculate",
+      "name": "device_info",
+      "calculation": "device-info()"
+    },
+    {
+      "type": "calculate",
+      "name": "duration",
+      "calculation": "duration()"
+    },
+    {
+      "type": "calculate_here",
+      "name": "stamp_1",
+      "calculation": "once(duration())"
+    },
+    {
+      "type": "calculate",
+      "name": "survey_date_scto",
+      "label": "Record the date of the survey",
+      "calculation": "today()"
+    },
+    {
+      "type": "calculate",
+      "name": "curr_block",
+      "label": "CALC: pull pre-loaded block_name",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'block_name', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "curr_gp",
+      "label": "CALC: pull pre-loaded panchayat",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'panchayat', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "asset_type",
+      "label": "CALC: pull pre-loaded asset_category",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'asset_code', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "assetname",
+      "label": "CALC: pul pre-loaded assetname",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'assetname', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "asset_class",
+      "label": "CALC: pul pre-loaded asset_class4",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'asset_class4', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "workcategory",
+      "label": "CALC: pul pre-loaded category",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'category', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "image_path1",
+      "label": "CALC: pul pre-loaded Image",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'path1', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "asset_subcategory",
+      "label": "CALC: pull pre-loaded asset subcategory",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'subcategory', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "asset_year_constructed",
+      "label": "CALC: pull pre-loaded asset year constructed",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'fy', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "asset_year_uploaded",
+      "label": "CALC: pull pre-loaded asset subcategory",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'photo_date', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "select_one asset_status",
+      "name": "asset_status",
+      "label": "Select the status of the asset you are choosing",
+      "label:hindi": "आप जिस एसेट का चयन कर रहे हैं, उसकी स्थिति चुनें।",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "asset_id",
+      "label": "Please enter the assigned asset id from your tracking sheet.",
+      "label:hindi": "कृपया अपनी ट्रैकिंग शीट से asset id दर्ज करें",
+      "appearance": "numbers",
+      "constraint": "regex(.,'^[0-9]{11}$')",
+      "constraint message": "This is not a 11 digit number",
+      "required": "yes"
+    },
+    {
+      "type": "note",
+      "name": "wrong_asset_id",
+      "label": "DO NOT READ OUT LOUD: You have entered an invalid id. ID you have entered is ${asset_id} which is incorrect. Please go back and enter a correct one by carefully looking at your assignment sheet.",
+      "label:hindi": "इसे जोर से न पढ़ें: आपने एक अमान्य ID दर्ज की है। आपने जो ID लिखी है वह ${asset_id} है जोकि गलत है | कृपया वापस जाएं और अपने असाइनमेंट शीट सेअच्छे से देखकर सही asset ID दर्ज करें |",
+      "relevance": "${asset_class}=null",
+      "required": "yes",
+      "required message": "आपने गलत ID लिखी है और आपको पीछे जाकर ID को सही करना होगा |"
+    },
+    {
+      "type": "text",
+      "name": "asset_id2",
+      "label": "Please re-enter the assigned id from your tracking sheet.",
+      "label:hindi": "कृपया अपनी ट्रैकिंग शीट से id फिर से दर्ज करें।",
+      "appearance": "numbers",
+      "constraint": "(regex(.,'^[0-9]{11}$')) and (${asset_id}=${asset_id2})",
+      "constraint message": "This is not a 11 digit number",
+      "required": "yes"
+    },
+    {
+      "type": "calculate",
+      "name": "preload_latitude",
+      "label": "CALC: pull pre-loaded latitude value from attached dataset",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'lat', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "preload_longitude",
+      "label": "CALC: pull pre-loaded longitude value from attached dataset",
+      "calculation": "pulldata('odisha_audit_ordered_list', 'lon', 'asset_id', ${asset_id})"
+    },
+    {
+      "type": "calculate",
+      "name": "concat_coords",
+      "label": "CALC: concatenates coordinates, to provide an offline option for copying and pasting coordinates into Google Maps.",
+      "calculation": "concat(${preload_latitude},',',${preload_longitude})"
+    },
+    {
+      "type": "calculate",
+      "name": "maps_directions",
+      "label": "CALC: concatenate coordinates with a clickable directions link to launch Google Maps.",
+      "calculation": "concat('https://www.google.com/maps/dir/?api=1&destination=', ${concat_coords})"
+    },
+    {
+      "type": "select_one yes_no",
+      "name": "internet",
+      "label": "Did you have internet access(to allow link to work)?",
+      "label:hindi": "क्या आपके पास इंटरनेट एक्सेस है (लिंक को काम करने की अनुमति देने के लिए)?",
+      "relevance": "${asset_status}=1 or ${asset_status}=2",
+      "required": "yes"
+    },
+    {
+      "type": "note",
+      "name": "note_nav",
+      "label": "You will now travel to the asset location. \n \n If you have an internet connection, click on the link to launch Google Maps. \n \n <a href=\"${maps_directions}\" target=\"_blank\">Click here for directions</a>\n \n Return to SurveyCTO once you have arrived.",
+      "label:hindi": "अब आपको स्थान के लिए दिशा-निर्देश दिए जाएंगे।\n यदि आपके पास इंटरनेट कनेक्शन है, तो Google मानचित्र लॉन्च करने के लिए लिंक पर क्लिक करें।\n \n <a href=\"${maps_directions}\" target=\"_blank\">Click here for directions</a>\n \n \n जब आप पहुंच जाएं तो सर्वेसीटीओ पर वापस लौटें।",
+      "relevance": "${internet}=1"
+    },
+    {
+      "type": "begin group",
+      "name": "manual",
+      "label": "Manually copying the address",
+      "appearance": "field-list",
+      "relevance": "${internet}=2"
+    },
+    {
+      "type": "note",
+      "name": "note_manual",
+      "label": "If you don't have internet, you can still use Google Maps for driving directions. Follow these instructions carefully.\n \n - Double-tap (tap your finger twice, quickly) in the text field below. DO THIS WITHOUT EDITING THE VALUE.\n - When you double-tap correctly, you'll see menu options to <i>SELECT ALL</i>, <i>CUT</i>, <i>COPY</i> AND <i>PASTE</i>.\n - Choose <i>SELECT ALL</i>, then <i>COPY</i>, to copy the GPS coordinates.\n - If you make a mistake and edit the GPS coordinates or delete them, you will need to restart the form. Press the back button, then <i>Ignore Changes</i>, to discard the form (this will lose all data, so be careful).\n - If you copy the GPS coordinates successfully, open Google Maps, press <i>GO</i> and paste the GPS coordinates in as your destination.\n - Long press (hold your finger down for a second, until the device vibrates) inside the destination field until you see a <i>PASTE</i> button appear.\n - Tap on the <i>PASTE</i> button to paste in the GPS coordinates.\n - Tap on the search button in Google Maps, to bring up directions.",
+      "label:hindi": "यदि आपके पास इंटरनेट नहीं है, तब भी आप ड्राइविंग दिशा-निर्देश के लिए Google मानचित्र का उपयोग कर सकते हैं। इन निर्देशों का सावधानीपूर्वक पालन करें।\n \n - नीचे दिए गए टेक्स्ट फ़ील्ड में डबल-टैप करें (अपनी उंगली को दो बार तेज़ी से टैप करें)। मान हटाए बिना ऐसा करें.\n - जब आप सही तरीके से डबल-टैप करेंगे, तो आपको <i>सभी का चयन करें</i>, <i>काटें</i>, <i>कॉपी करें</i> और <i>पेस्ट करें</i> जैसे मेनू विकल्प दिखाई देंगे।\n - जीपीएस निर्देशांक की प्रतिलिपि बनाने के लिए <i>सभी का चयन करें</i> चुनें, फिर <i>कॉपी करें</i> चुनें।\n - यदि आप कोई गलती करते हैं और जीपीएस निर्देशांक संपादित करते हैं या उन्हें हटा देते हैं, तो आपको फॉर्म को पुनः आरंभ करना होगा। फॉर्म को त्यागने के लिए बैक बटन दबाएं, फिर <i>परिवर्तनों को अनदेखा करें</i> दबाएं (इससे सारा डेटा खो जाएगा, इसलिए सावधान रहें)।\n - यदि आप जीपीएस निर्देशांक को सफलतापूर्वक कॉपी कर लेते हैं, तो Google मानचित्र खोलें, <i>GO</i> दबाएं और जीपीएस निर्देशांक को अपने गंतव्य के रूप में पेस्ट करें।\n - गंतव्य फ़ील्ड को तब तक देर तक दबाएं (एक सेकंड के लिए अपनी उंगली दबाए रखें, जब तक कि डिवाइस कंपन न करे) जब तक कि आपको <i>PASTE</i> बटन दिखाई न दे।\n - जीपीएस निर्देशांक चिपकाने के लिए <i>PASTE</i> बटन पर टैप करें।\n - दिशानिर्देश लाने के लिए, Google मानचित्र में खोज बटन पर टैप करें।"
+    },
+    {
+      "type": "text",
+      "name": "manual_copy",
+      "label": "Copy these coordinates into Google Maps.",
+      "label:hindi": "इन निर्देशांकों को Google मानचित्र में कॉपी करें।",
+      "calculation": "${concat_coords}"
+    },
+    {
+      "type": "end group",
+      "name": "manual"
+    },
+    {
+      "type": "note",
+      "name": "prefill_asset_type",
+      "label": "Asset type: ${asset_type}",
+      "label:hindi": "परिसंपत्ति प्रकार: ${asset_type}"
+    },
+    {
+      "type": "note",
+      "name": "prefill_asset_location",
+      "label": "Asset location (MIS) ${curr_gp}",
+      "label:hindi": "परिसंपत्ति स्थान (एमआईएस) ${curr_gp}"
+    },
+    {
+      "type": "note",
+      "name": "mis_note",
+      "label": "Asset information auto-filled from MIS/Bhuvan. Do not edit.\n The selected asset is a ${asset_type} located at block ${curr_block}, GP ${curr_gp}. ${concat_coords}\n Asset name: ${assetname}\n Asset class: ${asset_class}\n Work Category: ${workcategory}\n Asset Sub-category: ${asset_subcategory}\n Year Constructed: ${asset_year_constructed}\n Year Uploaded: ${asset_year_uploaded}\n Additional details provided above are based on the selected asset.\n \n Please locate and physically verify this asset on the ground.",
+      "label:hindi": "संपत्ति की जानकारी MIS/भुवन से स्वतः भर दी गई है। कृपया इसमें कोई बदलाव न करें।\n चयनित संपत्ति एक ${asset_type} है जो ब्लॉक ${curr_block}, GP ${curr_gp} पर स्थित है। ${concat_coords}\n संपत्ति का नाम: ${assetname}\n संपत्ति का वर्ग: ${asset_class}\n कार्य श्रेणी: ${workcategory}\n संपत्ति की उपश्रेणी: ${asset_subcategory}\n निर्माण वर्ष: ${asset_year_constructed}\n अपलोड वर्ष: ${asset_year_uploaded}\n ऊपर दी गई अतिरिक्त जानकारी चयनित संपत्ति पर आधारित है।\n \n कृपया इस संपत्ति का पता लगाएं और ज़मीन पर जाकर इसकी भौतिक रूप से पुष्टि करें।",
+      "hint": "Use this info to locate the asset",
+      "relevance": "${asset_status}=1 or ${asset_status}=2"
+    },
+    {
+      "type": "select_one asset_work_type",
+      "name": "asset_work_type",
+      "label": "Based on the pre-filled asset information, what type of work is this asset primarily related to?",
+      "label:hindi": "पहले से भरी हुई परिसंपत्ति जानकारी के आधार पर, यह परिसंपत्ति मुख्य रूप से किस प्रकार के कार्य से संबंधित है?",
+      "required": "yes"
+    },
+    {
+      "type": "select_one asset_present",
+      "name": "asset_exists",
+      "label": "Are you able to confirm that this asset exists?",
+      "label:hindi": "क्या आप इस बात की पुष्टि कर सकते हैं कि यह संपत्ति मौजूद है?",
+      "hint": "Enumerator note: In case the work involved cleaning, repair, deepening, or improvement of an existing asset, confirm whether the underlying entity itself (for example, the irrigation canal, pond, road, drainage structure, or plantation area) exists",
+      "required": "yes"
+    },
+    {
+      "type": "select_one asset_present",
+      "name": "asset_present_MIS",
+      "label": "Is the asset present where it is noted in the MIS?",
+      "label:hindi": "क्या संपत्ति MIS में जहाँ दर्ज है, वहाँ मौजूद है?",
+      "hint": "Physically verify on site",
+      "relevance": "${asset_exists}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one asset_not_found",
+      "name": "asset_not_found_reason",
+      "label": "If the asset is not found at the listed location, which is true?",
+      "label:hindi": "यदि संपत्ति सूचीबद्ध स्थान पर नहीं मिली, तो क्या सही है?",
+      "hint": "Ask locals nearby",
+      "relevance": "${asset_exists}='2' and ${asset_present_MIS}='2'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_other",
+      "name": "asset_photo_match",
+      "label": "If yes: Is the asset as depicted in the photo?\n Photo links:<a href=\"${image_path1}\" target=\"_blank\">Photo 1</a> ",
+      "label:hindi": "यदि हाँ: क्या संपत्ति फोटो में दर्शाई गई है?\n फोटो लिंक: <a href=\"${image_path1}\" target=\"_blank\">फोटो 1</a>",
+      "hint": "Compare carefully",
+      "relevance": "${asset_present_MIS}=1",
+      "required": "yes"
+    },
+    {
+      "type": "select_one access",
+      "name": "asset_access",
+      "label": "Is the asset readily accessible?",
+      "label:hindi": "क्या यह संपत्ति आसानी से उपलब्ध है?",
+      "relevance": "${asset_not_found_reason}!=2 or ${asset_present_MIS}=1",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "access_issue",
+      "label": "If access is difficult or not possible, explain why.",
+      "label:hindi": "यदि पहुंचना मुश्किल हो या संभव न हो, तो इसका कारण बताएं।",
+      "hint": "Be specific",
+      "relevance": "${asset_access}!=1",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_cannot",
+      "name": "know_asset_creation_year",
+      "label": "Are you able to determine the year in which this asset was originally created?",
+      "label:hindi": "क्या आप यह निर्धारित कर सकते हैं कि यह संपत्ति मूल रूप से किस वर्ष में बनाई गई थी?"
+    },
+    {
+      "type": "select_one year_list",
+      "name": "asset_original_year",
+      "label": "In what year was the asset originally created?",
+      "label:hindi": "यह परिसंपत्ति मूल रूप से किस वर्ष में बनाई गई थी?",
+      "relevance": "${asset_exists}=1 and ${know_asset_creation_year}=1",
+      "required": "yes"
+    },
+    {
+      "type": "select_one asset_completed",
+      "name": "asset_completed",
+      "label": "Does the asset appear completed?",
+      "label:hindi": "क्या संपत्ति का निर्माण कार्य पूरा हो चुका है?",
+      "relevance": "${asset_exists}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one functionality",
+      "name": "asset_functional",
+      "label": "Is it functional?",
+      "label:hindi": "क्या यह कार्यात्मक है?",
+      "hint": "Based on intended use",
+      "relevance": "${asset_exists}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one quality",
+      "name": "construction_quality",
+      "label": "Of what quality is the construction?",
+      "label:hindi": "निर्माण की गुणवत्ता",
+      "hint": "Visual assessment",
+      "relevance": "${asset_exists}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one sturdy",
+      "name": "construction_sturdy",
+      "label": "Does it appear sturdy and fit for purpose?",
+      "label:hindi": "क्या यह मजबूत और उपयुक्त प्रतीत होता है?",
+      "hint": "Check cracks, damage",
+      "relevance": "${asset_exists}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one control",
+      "name": "access_control",
+      "label": "Who controls access to the asset?",
+      "label:hindi": "संपत्ति तक पहुँच किसके नियंत्रण में है?",
+      "hint": "Formal or informal control",
+      "required": "yes"
+    },
+    {
+      "type": "select_one gender",
+      "name": "controller_gender",
+      "label": "Gender of the individual",
+      "label:hindi": "व्यक्ति का लिंग",
+      "relevance": "${access_control}=1",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "controller_gender_others",
+      "label": "If other, please specify",
+      "label:hindi": "यदि अन्य, कृपया बताइए",
+      "relevance": "${controller_gender}=-997"
+    },
+    {
+      "type": "select_one caste",
+      "name": "controller_group",
+      "label": "Social group",
+      "label:hindi": "सामाजिक समूह",
+      "relevance": "${access_control}=1",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "controller_jati",
+      "label": "Jati (if applicable)",
+      "label:hindi": "जाति (यदि लागू हो)",
+      "relevance": "${access_control}=1",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "group_type",
+      "label": "Which group controls it?",
+      "label:hindi": "कौन सा समूह नियंत्रण करता है?",
+      "relevance": "${access_control}=2",
+      "required": "yes"
+    },
+    {
+      "type": "select_multiple beneficiary_type",
+      "name": "asset_beneficiaries",
+      "label": "Who primarily uses or benefits from the asset?",
+      "label:hindi": "इस संपत्ति का मुख्य रूप से उपयोग कौन करता है या इससे किसे लाभ होता है?"
+    },
+    {
+      "type": "text",
+      "name": "asset_beneficiaries_others",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "selected(${asset_beneficiaries},'-997')"
+    },
+    {
+      "type": "select_one yes_no_cannot_other",
+      "name": "individual_control",
+      "label": "Is this asset owned or controlled by a single individual or household?",
+      "label:hindi": "क्या यह संपत्ति किसी एक व्यक्ति या परिवार के स्वामित्व या नियंत्रण में है?"
+    },
+    {
+      "type": "text",
+      "name": "individual_control_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${individual_control}='-997'"
+    },
+    {
+      "type": "select_one yes_no",
+      "name": "mgnrega_funds_received",
+      "label": "Did anyone receive funds from MGNREGA for the asset construction or improvement?",
+      "label:hindi": "क्या इस परिसंपत्ति के निर्माण या सुधार के लिए किसी को मनरेगा से धन प्राप्त हुआ था?",
+      "relevance": "${individual_control}='1'"
+    },
+    {
+      "type": "select_one fund_receiver",
+      "name": "fund_receiver",
+      "label": "Who received the money?",
+      "label:hindi": "पैसा किसे मिला?",
+      "relevance": "${mgnrega_funds_received}='1'"
+    },
+    {
+      "type": "text",
+      "name": "fund_receiver_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${fund_receiver}='-997'"
+    },
+    {
+      "type": "select_one pay_access",
+      "name": "pay_access",
+      "label": "If people in the community want to enjoy the benefits of the asset, such as accessing water or fruit from a plantation, do they have to pay to do so?",
+      "label:hindi": "यदि समुदाय के लोग किसी संपत्ति के लाभों का आनंद लेना चाहते हैं, जैसे कि किसी बागान से पानी या फल प्राप्त करना, तो क्या उन्हें ऐसा करने के लिए भुगतान करना होगा?",
+      "hint": "Include informal payments",
+      "relevance": "${individual_control}='2'",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "pay_access_others",
+      "label": "If other, please specify",
+      "label:hindi": "अन्य हैं, तो कृपया स्पष्ट करें",
+      "relevance": "${pay_access}=-997"
+    },
+    {
+      "type": "text",
+      "name": "pay_details",
+      "label": "Describe payment details",
+      "label:hindi": "भुगतान विवरण दें",
+      "hint": "Who, how much, when",
+      "relevance": "${pay_access}!=2",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "other_notes",
+      "label": "Any other relevant information?",
+      "label:hindi": "क्या कोई अन्य प्रासंगिक जानकारी है?"
+    },
+    {
+      "type": "select_multiple restriction_type",
+      "name": "asset_restrictions",
+      "label": "Are there restrictions on who can use or benefit from this asset?",
+      "label:hindi": "क्या इस संपत्ति का उपयोग करने या इससे लाभ उठाने पर कोई प्रतिबंध है?"
+    },
+    {
+      "type": "text",
+      "name": "asset_restrictions_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "selected(${asset_restrictions},'-997')"
+    },
+    {
+      "type": "begin group",
+      "name": "water_assets",
+      "relevance": "${asset_exists}=1"
+    },
+    {
+      "type": "select_one yes_no_cannot_other",
+      "name": "water_asset",
+      "label": "Is this asset intended to store water? ${assetname}",
+      "label:hindi": "क्या इस परिसंपत्ति का उद्देश्य जल भंडारण करना है? ${assetname}",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_other",
+      "name": "water_present",
+      "label": "Is there currently water in the asset?",
+      "label:hindi": "क्या संपत्ति में इस समय पानी मौजूद है?",
+      "relevance": "${water_asset}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "water_present_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${water_present}='-997'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_cannot_other",
+      "name": "monsoon_storage",
+      "label": "Does this asset store water once monsoons begin?",
+      "label:hindi": "क्या मानसून शुरू होने पर यह संपत्ति पानी जमा करती है?",
+      "relevance": "${water_asset}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "monsoon_storage_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${monsoon_storage}='-997'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_cannot_other",
+      "name": "transport_asset",
+      "label": "Is this asset supposed to be able to transport water or allow water to move from one place to another?",
+      "label:hindi": "क्या इस उपकरण से पानी का परिवहन करने या पानी को एक स्थान से दूसरे स्थान पर ले जाने की क्षमता होनी चाहिए?",
+      "required": "yes"
+    },
+    {
+      "type": "select_one water_flow_status",
+      "name": "water_flow_possible",
+      "label": "Is water flow through this asset possible?",
+      "label:hindi": "क्या इस संपत्ति से पानी का प्रवाह संभव है?",
+      "relevance": "${transport_asset}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "water_flow_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${water_flow_possible}='-997'",
+      "required": "yes"
+    },
+    {
+      "type": "end group"
+    },
+    {
+      "type": "begin group",
+      "name": "wellmodule",
+      "relevance": "${asset_exists}=1"
+    },
+    {
+      "type": "select_one yes_no_cannot_other",
+      "name": "is_well",
+      "label": "Is this asset a well?",
+      "label:hindi": "क्या यह संपत्ति एक कुआँ है?",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "is_well_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${is_well}='-997'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one well_type",
+      "name": "well_type",
+      "label": "What type of well is this?",
+      "label:hindi": "यह किस प्रकार का कुआँ है?",
+      "relevance": "${is_well}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "well_type_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${well_type}='-997'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_cannot",
+      "name": "well_visible_water",
+      "label": "Is water currently visible in the well?",
+      "label:hindi": "क्या कुएं में इस समय पानी दिखाई दे रहा है?",
+      "relevance": "${is_well}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "select_one well_usable",
+      "name": "well_usable",
+      "label": "Is the well currently usable?",
+      "label:hindi": "क्या कुआँ इस समय उपयोग योग्य है?",
+      "relevance": "${is_well}='1'",
+      "required": "yes"
+    },
+    {
+      "type": "select_multiple well_problem",
+      "name": "well_problem",
+      "label": "If partially usable or unusable, what is wrong?",
+      "label:hindi": "यदि यह आंशिक रूप से उपयोग करने योग्य या अनुपयोगी है, तो क्या खराबी है?",
+      "relevance": "${well_usable}='1' or ${well_usable}='2'",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "well_problem_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "selected(${well_problem}, '-997')",
+      "required": "yes"
+    },
+    {
+      "type": "end group"
+    },
+    {
+      "type": "begin group",
+      "name": "plantation_module",
+      "label": "Plantation Module",
+      "label:hindi": "वृक्षारोपण मॉड्यूल",
+      "relevance": "${asset_exists}=1"
+    },
+    {
+      "type": "select_one yes_no_cannot_other",
+      "name": "is_plantation",
+      "label": "Is this asset a plantation, either a standalone plantation or used for drought proofing, such as surrounding a pond?",
+      "label:hindi": "क्या यह संपत्ति एक वृक्षारोपण है, चाहे वह एक स्वतंत्र वृक्षारोपण हो या सूखे से बचाव के लिए उपयोग किया जाता हो, जैसे कि किसी तालाब के चारों ओर?",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "is_plantation_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${is_plantation}=-997",
+      "required": "yes"
+    },
+    {
+      "type": "select_one plantation_survival",
+      "name": "plantation_survival",
+      "label": "Are planted trees/plants currently surviving?",
+      "label:hindi": "क्या लगाए गए पेड़-पौधे अभी जीवित हैं?",
+      "relevance": "${is_plantation}=1",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_cannot",
+      "name": "plantation_mature",
+      "label": "Do the trees in the plantation appear more mature than those in the asset photo you were provided?",
+      "label:hindi": "क्या बागान में लगे पेड़ आपको दी गई सहायक तस्वीर में दिखाए गए पेड़ों की तुलना में अधिक परिपक्व प्रतीत होते हैं?",
+      "relevance": "${is_plantation}=1",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_other",
+      "name": "plantation_waterbody",
+      "label": "Is the plantation situated near or surrounding a pond or other local water body?",
+      "label:hindi": "क्या यह बागान किसी तालाब या अन्य स्थानीय जल निकाय के पास या उसके आसपास स्थित है?",
+      "relevance": "${is_plantation}=1",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "plantation_waterbody_others",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${plantation_waterbody}=-997"
+    },
+    {
+      "type": "select_one yes_no_other",
+      "name": "plantation_water_now",
+      "label": "Is there currently water in this water body?",
+      "label:hindi": "क्या इस जल निकाय में इस समय पानी मौजूद है?",
+      "relevance": "${plantation_waterbody}=1 or ${plantation_waterbody}=-997",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "plantation_water_now_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${plantation_water_now}=-997",
+      "required": "yes"
+    },
+    {
+      "type": "select_one yes_no_cannot_other",
+      "name": "plantation_monsoon",
+      "label": "Will this water body store water once monsoons begin?",
+      "label:hindi": "क्या मानसून शुरू होने पर यह जलाशय पानी जमा कर पाएगा?",
+      "relevance": "${plantation_waterbody}=1 or ${plantation_waterbody}=-997",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "plantation_monsoon_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "${plantation_monsoon}=-997",
+      "required": "yes"
+    },
+    {
+      "type": "end group"
+    },
+    {
+      "type": "select_multiple how_know",
+      "name": "final_how_know",
+      "label": "Select all the ways you learned about the asset and its functionality",
+      "label:hindi": "आपने इस एसेट और इसकी कार्यक्षमता के बारे में जिन सभी तरीकों से जाना, उन सभी का चयन करें।",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "final_how_know_other",
+      "label": "Please specify",
+      "label:hindi": "कृपया निर्दिष्ट करें",
+      "relevance": "selected(${final_how_know}, '-997')",
+      "required": "yes"
+    },
+    {
+      "type": "select_one confidence_scale",
+      "name": "enumerator_confidence",
+      "label": "How confident are you in your assessments here?",
+      "label:hindi": "आप अपने आकलन को लेकर कितने आश्वस्त हैं?",
+      "required": "yes"
+    },
+    {
+      "type": "select_one respondent_confidence",
+      "name": "respondent_confidence",
+      "label": "How confident did the people you speak with seem to know about the asset?",
+      "label:hindi": "जिन लोगों से आपने बात की, वे संपत्ति के बारे में कितना आश्वस्त प्रतीत हुए?",
+      "required": "yes"
+    },
+    {
+      "type": "image",
+      "name": "asset_photo",
+      "label": "Take a clear photo of the asset",
+      "label:hindi": "संपत्ति की स्पष्ट तस्वीर लें",
+      "hint": "One wide shot minimum",
+      "relevance": "${asset_exists}=1",
+      "required": "yes"
+    },
+    {
+      "type": "geopoint",
+      "name": "asset_gps",
+      "label": "Record GPS location",
+      "label:hindi": "जीपीएस लोकेशन रिकॉर्ड करें",
+      "hint": "Stand near the asset",
+      "relevance": "${asset_exists}=1",
+      "required": "yes"
+    },
+    {
+      "type": "text",
+      "name": "additional_observations",
+      "label": "Additional observations",
+      "label:hindi": "अतिरिक्त अवलोकन",
+      "hint": "disputes over ownership/evidence of elite capture/major discrepancies with MIS/environmental concerns/evidence asset never existed/evidence asset deteriorated over time/seasonal considerations/safety/access concerns/anything else of relevance"
+    }
+  ],
+  "choices": [
+    {
+      "list_name": "yes_no",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "yes_no",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "yes_no_other",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "yes_no_other",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "yes_no_other",
+      "value": -997.0,
+      "label": "Other",
+      "label:hindi": "अन्य"
+    },
+    {
+      "list_name": "asset_status",
+      "value": 1.0,
+      "label": "completed",
+      "label:hindi": "पूर्ण"
+    },
+    {
+      "list_name": "asset_status",
+      "value": 2.0,
+      "label": "completed_buffer",
+      "label:hindi": "पूर्ण (बफर में)"
+    },
+    {
+      "list_name": "asset_work_type",
+      "value": 1.0,
+      "label": "New asset construction",
+      "label:hindi": "नई परिसंपत्ति निर्माण"
+    },
+    {
+      "list_name": "asset_work_type",
+      "value": 2.0,
+      "label": "Repair/improvement/deepening/desilting/cleaning",
+      "label:hindi": "मरम्मत/सुधार/गहराई बढ़ाना/गाद निकालना/सफाई करना"
+    },
+    {
+      "list_name": "asset_work_type",
+      "value": 3.0,
+      "label": "Cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "asset_work_type",
+      "value": -997.0,
+      "label": "Other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "yes_no_cannot",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "yes_no_cannot",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "yes_no_cannot",
+      "value": -998.0,
+      "label": "Cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "asset_exists",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "asset_exists",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "asset_exists",
+      "value": -998.0,
+      "label": "cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "asset_completed",
+      "value": 1.0,
+      "label": "fully completed",
+      "label:hindi": "पूरी तरह से पूरा हो गया"
+    },
+    {
+      "list_name": "asset_completed",
+      "value": 2.0,
+      "label": "partially completed",
+      "label:hindi": "आंशिक रूप से पूरा"
+    },
+    {
+      "list_name": "asset_completed",
+      "value": 3.0,
+      "label": "abandoned",
+      "label:hindi": "छोड़ा हुआ"
+    },
+    {
+      "list_name": "asset_completed",
+      "value": -998.0,
+      "label": "cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "asset_present",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "asset_present",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "asset_present",
+      "value": -998.0,
+      "label": "cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "asset_not_found",
+      "value": 1.0,
+      "label": "Asset exists at different location",
+      "label:hindi": "संपत्ति किसी अन्य स्थान पर है"
+    },
+    {
+      "list_name": "asset_not_found",
+      "value": 2.0,
+      "label": "An asset exists here but it is not the one listed in the MIS",
+      "label:hindi": "यहाँ अन्य संपत्ति है"
+    },
+    {
+      "list_name": "asset_not_found",
+      "value": 3.0,
+      "label": "No asset exists",
+      "label:hindi": "कोई संपत्ति मौजूद नहीं है"
+    },
+    {
+      "list_name": "asset_not_found",
+      "value": 4.0,
+      "label": "Different asset is in this location; described asset exists elsewhere.",
+      "label:hindi": "इस स्थान पर एक अलग संपत्ति मौजूद है; वर्णित संपत्ति कहीं और मौजूद है।"
+    },
+    {
+      "list_name": "how_know",
+      "value": 1.0,
+      "label": "Spoke with citizens",
+      "label:hindi": "नागरिकों से बात की"
+    },
+    {
+      "list_name": "how_know",
+      "value": 2.0,
+      "label": "Spoke with official/caretaker",
+      "label:hindi": "स्थानीय अधिकारी/देखरेखकर्ता से बात की"
+    },
+    {
+      "list_name": "how_know",
+      "value": 3.0,
+      "label": "Observation",
+      "label:hindi": "निरीक्षण"
+    },
+    {
+      "list_name": "how_know",
+      "value": -997.0,
+      "label": "Other(specify)",
+      "label:hindi": "अन्य"
+    },
+    {
+      "list_name": "access",
+      "value": 1.0,
+      "label": "Easily accessible",
+      "label:hindi": "आसानी से सुलभ"
+    },
+    {
+      "list_name": "access",
+      "value": 2.0,
+      "label": "Accessible with difficulty",
+      "label:hindi": "कठिनाई से सुलभ"
+    },
+    {
+      "list_name": "access",
+      "value": 3.0,
+      "label": "Not accessible",
+      "label:hindi": "सुलभ नहीं"
+    },
+    {
+      "list_name": "access",
+      "value": 4.0,
+      "label": "Difficulty for the surveyor to access",
+      "label:hindi": "सर्वेक्षक को पहुँचने में कठिनाई"
+    },
+    {
+      "list_name": "functionality",
+      "value": 1.0,
+      "label": "Fully functional",
+      "label:hindi": "पूरी तरह कार्यात्मक"
+    },
+    {
+      "list_name": "functionality",
+      "value": 2.0,
+      "label": "Partially functional",
+      "label:hindi": "आंशिक रूप से कार्यात्मक"
+    },
+    {
+      "list_name": "functionality",
+      "value": 3.0,
+      "label": "Not functional",
+      "label:hindi": "कार्यात्मक नहीं"
+    },
+    {
+      "list_name": "functionality",
+      "value": 4.0,
+      "label": "Not able to determine",
+      "label:hindi": "निर्धारित नहीं कर सके"
+    },
+    {
+      "list_name": "quality",
+      "value": 1.0,
+      "label": "Good",
+      "label:hindi": "अच्छा"
+    },
+    {
+      "list_name": "quality",
+      "value": 2.0,
+      "label": "Fair",
+      "label:hindi": "सामान्य"
+    },
+    {
+      "list_name": "quality",
+      "value": 3.0,
+      "label": "Poor",
+      "label:hindi": "खराब"
+    },
+    {
+      "list_name": "quality",
+      "value": 4.0,
+      "label": "Not able to determine",
+      "label:hindi": "निर्धारित नहीं कर सके"
+    },
+    {
+      "list_name": "sturdy",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "sturdy",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "sturdy",
+      "value": 3.0,
+      "label": "Partially",
+      "label:hindi": "आंशिक"
+    },
+    {
+      "list_name": "sturdy",
+      "value": 4.0,
+      "label": "Not able to determine",
+      "label:hindi": "निर्धारित नहीं कर सके"
+    },
+    {
+      "list_name": "control",
+      "value": 1.0,
+      "label": "Individual",
+      "label:hindi": "व्यक्ति"
+    },
+    {
+      "list_name": "control",
+      "value": 2.0,
+      "label": "Group of households or other group",
+      "label:hindi": "परिवारों का समूह या अन्य समूह"
+    },
+    {
+      "list_name": "control",
+      "value": 3.0,
+      "label": "No one",
+      "label:hindi": "कोई नहीं"
+    },
+    {
+      "list_name": "control",
+      "value": 4.0,
+      "label": "Not able to determine",
+      "label:hindi": "निर्धारित नहीं कर सके"
+    },
+    {
+      "list_name": "control",
+      "value": 5.0,
+      "label": "households",
+      "label:hindi": "घराना"
+    },
+    {
+      "list_name": "gender",
+      "value": 1.0,
+      "label": "Male",
+      "label:hindi": "पुरुष"
+    },
+    {
+      "list_name": "gender",
+      "value": 2.0,
+      "label": "Female",
+      "label:hindi": "महिला"
+    },
+    {
+      "list_name": "gender",
+      "value": -997.0,
+      "label": "Other",
+      "label:hindi": "अन्य"
+    },
+    {
+      "list_name": "caste",
+      "value": 1.0,
+      "label": "Scheduled Caste",
+      "label:hindi": "अनुसूचित जाति"
+    },
+    {
+      "list_name": "caste",
+      "value": 2.0,
+      "label": "Scheduled Tribe",
+      "label:hindi": "अनुसूचित जनजाति"
+    },
+    {
+      "list_name": "caste",
+      "value": 3.0,
+      "label": "OBC",
+      "label:hindi": "अन्य पिछड़ा वर्ग"
+    },
+    {
+      "list_name": "caste",
+      "value": 4.0,
+      "label": "General",
+      "label:hindi": "सामान्य"
+    },
+    {
+      "list_name": "caste",
+      "value": -998.0,
+      "label": "Prefer not to say",
+      "label:hindi": "नहीं बताना चाहते"
+    },
+    {
+      "list_name": "pay_access",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "pay_access",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "pay_access",
+      "value": 3.0,
+      "label": "Sometimes",
+      "label:hindi": "कभी-कभी"
+    },
+    {
+      "list_name": "pay_access",
+      "value": -997.0,
+      "label": "Other",
+      "label:hindi": "अन्य"
+    },
+    {
+      "list_name": "well_usable",
+      "value": 1.0,
+      "label": "partially usable",
+      "label:hindi": "आंशिक रूप से उपयोग योग्य"
+    },
+    {
+      "list_name": "well_usable",
+      "value": 2.0,
+      "label": "not usable",
+      "label:hindi": "उपयोग योग्य नहीं"
+    },
+    {
+      "list_name": "well_usable",
+      "value": 3.0,
+      "label": "usable",
+      "label:hindi": "प्रयोग करने योग्य"
+    },
+    {
+      "list_name": "well_usable",
+      "value": -997.0,
+      "label": "others",
+      "label:hindi": "अन्य"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": 1.0,
+      "label": "Entire community",
+      "label:hindi": "संपूर्ण समुदाय"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": 2.0,
+      "label": "Multiple villages",
+      "label:hindi": "कई गाँव"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": 3.0,
+      "label": "One hamlet/tola",
+      "label:hindi": "एक छोटा गाँव/टोला"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": 4.0,
+      "label": "Specific households only",
+      "label:hindi": "केवल विशिष्ट परिवारों के लिए"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": 5.0,
+      "label": "Primarily one household",
+      "label:hindi": "मुख्यतः एक ही परिवार"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": 6.0,
+      "label": "Primarily agricultural landowners",
+      "label:hindi": "मुख्यतः कृषि भूमि मालिक"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": 7.0,
+      "label": "Cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "beneficiary_type",
+      "value": -997.0,
+      "label": "Other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "fund_receiver",
+      "value": 1.0,
+      "label": "Person controlling asset",
+      "label:hindi": "संपत्ति को नियंत्रित करने वाला व्यक्ति"
+    },
+    {
+      "list_name": "fund_receiver",
+      "value": 2.0,
+      "label": "Someone else",
+      "label:hindi": "किसी और को"
+    },
+    {
+      "list_name": "fund_receiver",
+      "value": 3.0,
+      "label": "Both",
+      "label:hindi": "दोनों"
+    },
+    {
+      "list_name": "fund_receiver",
+      "value": -997.0,
+      "label": "Other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": 1.0,
+      "label": "No restrictions observed",
+      "label:hindi": "किसी भी प्रतिबंध का पालन नहीं किया गया"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": 2.0,
+      "label": "Restricted by caste/community",
+      "label:hindi": "जाति/समुदाय द्वारा प्रतिबंधित"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": 3.0,
+      "label": "Restricted by land ownership",
+      "label:hindi": "भूमि स्वामित्व द्वारा प्रतिबंधित"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": 4.0,
+      "label": "Restricted by household membership",
+      "label:hindi": "परिवार के सदस्यों द्वारा प्रतिबंधित"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": 5.0,
+      "label": "Restricted seasonally",
+      "label:hindi": "मौसमी तौर पर प्रतिबंधित"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": 6.0,
+      "label": "Restricted by payment",
+      "label:hindi": "भुगतान संबंधी प्रतिबंध लागू"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": -998.0,
+      "label": "Cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "restriction_type",
+      "value": -997.0,
+      "label": "Other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "yes_no_cannot_other",
+      "value": 1.0,
+      "label": "Yes",
+      "label:hindi": "हाँ"
+    },
+    {
+      "list_name": "yes_no_cannot_other",
+      "value": 2.0,
+      "label": "No",
+      "label:hindi": "नहीं"
+    },
+    {
+      "list_name": "yes_no_cannot_other",
+      "value": -998.0,
+      "label": "Cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "yes_no_cannot_other",
+      "value": -997.0,
+      "label": "Other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "water_flow_status",
+      "value": 1.0,
+      "label": "Yes, completely",
+      "label:hindi": "हाँ, बिल्कुल"
+    },
+    {
+      "list_name": "water_flow_status",
+      "value": 2.0,
+      "label": "Yes, but partially obstructed",
+      "label:hindi": "हां, लेकिन आंशिक रूप से अवरुद्ध"
+    },
+    {
+      "list_name": "water_flow_status",
+      "value": 3.0,
+      "label": "Yes, but nearly fully obstructed",
+      "label:hindi": "हां, लेकिन लगभग पूरी तरह से अवरुद्ध"
+    },
+    {
+      "list_name": "water_flow_status",
+      "value": 4.0,
+      "label": "No - fully obstructed or not possible",
+      "label:hindi": "नहीं - पूरी तरह से अवरुद्ध या संभव नहीं"
+    },
+    {
+      "list_name": "water_flow_status",
+      "value": -997.0,
+      "label": "Other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "well_type",
+      "value": 1.0,
+      "label": "Open dug well",
+      "label:hindi": "खुला खोदा हुआ कुआँ"
+    },
+    {
+      "list_name": "well_type",
+      "value": 2.0,
+      "label": "Borewell/tube well",
+      "label:hindi": "बोरवेल/ट्यूबवेल"
+    },
+    {
+      "list_name": "well_type",
+      "value": -998.0,
+      "label": "Cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    },
+    {
+      "list_name": "well_type",
+      "value": -997.0,
+      "label": "Other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 1.0,
+      "label": "dries quickly",
+      "label:hindi": "जल्दी सूख जाता है"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 2.0,
+      "label": "insufficient water",
+      "label:hindi": "अपर्याप्त पानी"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 3.0,
+      "label": "damaged structure",
+      "label:hindi": "क्षतिग्रस्त संरचना"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 4.0,
+      "label": "collapsed walls",
+      "label:hindi": "ढही हुई दीवारें"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 5.0,
+      "label": "contaminated water",
+      "label:hindi": "दूषित पानी"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 6.0,
+      "label": "pump missing/broken",
+      "label:hindi": "पंप गायब/खराब है"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 7.0,
+      "label": "access restricted",
+      "label:hindi": "पहुँच प्रतिबंधित है"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 8.0,
+      "label": "silted",
+      "label:hindi": "गादयुक्त"
+    },
+    {
+      "list_name": "well_problem",
+      "value": 9.0,
+      "label": "abandoned",
+      "label:hindi": "छोड़ा हुआ"
+    },
+    {
+      "list_name": "well_problem",
+      "value": -997.0,
+      "label": "other (specify)",
+      "label:hindi": "अन्य (निर्दिष्ट करे)"
+    },
+    {
+      "list_name": "confidence_scale",
+      "value": 1.0,
+      "label": "Very confident",
+      "label:hindi": "बहुत आत्मविश्वासी"
+    },
+    {
+      "list_name": "confidence_scale",
+      "value": 2.0,
+      "label": "Somewhat confident",
+      "label:hindi": "कुछ हद तक आत्मविश्वास से भरपूर"
+    },
+    {
+      "list_name": "confidence_scale",
+      "value": 3.0,
+      "label": "Not very confident",
+      "label:hindi": "बहुत आत्मविश्वास नहीं है"
+    },
+    {
+      "list_name": "respondent_confidence",
+      "value": 1.0,
+      "label": "Very confident",
+      "label:hindi": "बहुत आत्मविश्वासी"
+    },
+    {
+      "list_name": "respondent_confidence",
+      "value": 2.0,
+      "label": "Somewhat confident",
+      "label:hindi": "कुछ हद तक आत्मविश्वास से भरपूर"
+    },
+    {
+      "list_name": "respondent_confidence",
+      "value": 3.0,
+      "label": "Not very confident",
+      "label:hindi": "बहुत आत्मविश्वास नहीं है"
+    },
+    {
+      "list_name": "respondent_confidence",
+      "value": 4.0,
+      "label": "I could not speak with anyone",
+      "label:hindi": "मैं किसी से बात नहीं कर सका"
+    },
+    {
+      "list_name": "year_list",
+      "value": 1948.0,
+      "label": 1948.0,
+      "label:hindi": 1948.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1949.0,
+      "label": 1949.0,
+      "label:hindi": 1949.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1950.0,
+      "label": 1950.0,
+      "label:hindi": 1950.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1951.0,
+      "label": 1951.0,
+      "label:hindi": 1951.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1952.0,
+      "label": 1952.0,
+      "label:hindi": 1952.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1953.0,
+      "label": 1953.0,
+      "label:hindi": 1953.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1954.0,
+      "label": 1954.0,
+      "label:hindi": 1954.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1955.0,
+      "label": 1955.0,
+      "label:hindi": 1955.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1956.0,
+      "label": 1956.0,
+      "label:hindi": 1956.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1957.0,
+      "label": 1957.0,
+      "label:hindi": 1957.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1958.0,
+      "label": 1958.0,
+      "label:hindi": 1958.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1959.0,
+      "label": 1959.0,
+      "label:hindi": 1959.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1960.0,
+      "label": 1960.0,
+      "label:hindi": 1960.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1961.0,
+      "label": 1961.0,
+      "label:hindi": 1961.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1962.0,
+      "label": 1962.0,
+      "label:hindi": 1962.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1963.0,
+      "label": 1963.0,
+      "label:hindi": 1963.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1964.0,
+      "label": 1964.0,
+      "label:hindi": 1964.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1965.0,
+      "label": 1965.0,
+      "label:hindi": 1965.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1966.0,
+      "label": 1966.0,
+      "label:hindi": 1966.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1967.0,
+      "label": 1967.0,
+      "label:hindi": 1967.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1968.0,
+      "label": 1968.0,
+      "label:hindi": 1968.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1969.0,
+      "label": 1969.0,
+      "label:hindi": 1969.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1970.0,
+      "label": 1970.0,
+      "label:hindi": 1970.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1971.0,
+      "label": 1971.0,
+      "label:hindi": 1971.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1972.0,
+      "label": 1972.0,
+      "label:hindi": 1972.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1973.0,
+      "label": 1973.0,
+      "label:hindi": 1973.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1974.0,
+      "label": 1974.0,
+      "label:hindi": 1974.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1975.0,
+      "label": 1975.0,
+      "label:hindi": 1975.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1976.0,
+      "label": 1976.0,
+      "label:hindi": 1976.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1977.0,
+      "label": 1977.0,
+      "label:hindi": 1977.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1978.0,
+      "label": 1978.0,
+      "label:hindi": 1978.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1979.0,
+      "label": 1979.0,
+      "label:hindi": 1979.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1980.0,
+      "label": 1980.0,
+      "label:hindi": 1980.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1981.0,
+      "label": 1981.0,
+      "label:hindi": 1981.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1982.0,
+      "label": 1982.0,
+      "label:hindi": 1982.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1983.0,
+      "label": 1983.0,
+      "label:hindi": 1983.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1984.0,
+      "label": 1984.0,
+      "label:hindi": 1984.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1985.0,
+      "label": 1985.0,
+      "label:hindi": 1985.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1986.0,
+      "label": 1986.0,
+      "label:hindi": 1986.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1987.0,
+      "label": 1987.0,
+      "label:hindi": 1987.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1988.0,
+      "label": 1988.0,
+      "label:hindi": 1988.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1989.0,
+      "label": 1989.0,
+      "label:hindi": 1989.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1990.0,
+      "label": 1990.0,
+      "label:hindi": 1990.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1991.0,
+      "label": 1991.0,
+      "label:hindi": 1991.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1992.0,
+      "label": 1992.0,
+      "label:hindi": 1992.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1993.0,
+      "label": 1993.0,
+      "label:hindi": 1993.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1994.0,
+      "label": 1994.0,
+      "label:hindi": 1994.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1995.0,
+      "label": 1995.0,
+      "label:hindi": 1995.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1996.0,
+      "label": 1996.0,
+      "label:hindi": 1996.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1997.0,
+      "label": 1997.0,
+      "label:hindi": 1997.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1998.0,
+      "label": 1998.0,
+      "label:hindi": 1998.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 1999.0,
+      "label": 1999.0,
+      "label:hindi": 1999.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2000.0,
+      "label": 2000.0,
+      "label:hindi": 2000.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2001.0,
+      "label": 2001.0,
+      "label:hindi": 2001.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2002.0,
+      "label": 2002.0,
+      "label:hindi": 2002.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2003.0,
+      "label": 2003.0,
+      "label:hindi": 2003.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2004.0,
+      "label": 2004.0,
+      "label:hindi": 2004.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2005.0,
+      "label": 2005.0,
+      "label:hindi": 2005.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2006.0,
+      "label": 2006.0,
+      "label:hindi": 2006.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2007.0,
+      "label": 2007.0,
+      "label:hindi": 2007.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2008.0,
+      "label": 2008.0,
+      "label:hindi": 2008.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2009.0,
+      "label": 2009.0,
+      "label:hindi": 2009.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2010.0,
+      "label": 2010.0,
+      "label:hindi": 2010.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2011.0,
+      "label": 2011.0,
+      "label:hindi": 2011.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2012.0,
+      "label": 2012.0,
+      "label:hindi": 2012.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2013.0,
+      "label": 2013.0,
+      "label:hindi": 2013.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2014.0,
+      "label": 2014.0,
+      "label:hindi": 2014.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2015.0,
+      "label": 2015.0,
+      "label:hindi": 2015.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2016.0,
+      "label": 2016.0,
+      "label:hindi": 2016.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2017.0,
+      "label": 2017.0,
+      "label:hindi": 2017.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2018.0,
+      "label": 2018.0,
+      "label:hindi": 2018.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2019.0,
+      "label": 2019.0,
+      "label:hindi": 2019.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2020.0,
+      "label": 2020.0,
+      "label:hindi": 2020.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2021.0,
+      "label": 2021.0,
+      "label:hindi": 2021.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2022.0,
+      "label": 2022.0,
+      "label:hindi": 2022.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2023.0,
+      "label": 2023.0,
+      "label:hindi": 2023.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2024.0,
+      "label": 2024.0,
+      "label:hindi": 2024.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2025.0,
+      "label": 2025.0,
+      "label:hindi": 2025.0
+    },
+    {
+      "list_name": "year_list",
+      "value": 2026.0,
+      "label": 2026.0,
+      "label:hindi": 2026.0
+    },
+    {
+      "list_name": "plantation_survival",
+      "value": 1.0,
+      "label": "Most surviving",
+      "label:hindi": "अधिकांश जीवित"
+    },
+    {
+      "list_name": "plantation_survival",
+      "value": 2.0,
+      "label": "Some surviving",
+      "label:hindi": "कुछ बचे हुए"
+    },
+    {
+      "list_name": "plantation_survival",
+      "value": 3.0,
+      "label": "Very few surviving",
+      "label:hindi": "बहुत कम लोग ही जीवित बचे हैं।"
+    },
+    {
+      "list_name": "plantation_survival",
+      "value": 4.0,
+      "label": "None surviving",
+      "label:hindi": "कोई जीवित नहीं बचा"
+    },
+    {
+      "list_name": "plantation_survival",
+      "value": -998.0,
+      "label": "Cannot determine",
+      "label:hindi": "निर्धारित नहीं किया जा सकता"
+    }
+  ],
+  "settings": [
+    {
+      "form_title": "BR_Odisha_pilot_asset_audit",
+      "form_id": "br_odisha_pilot_asset_audit",
+      "version": "=TEXT(YEAR(NOW())-2000, \"00\") & TEXT(MONTH(NOW()), \"00\") & TEXT(DAY(NOW()), \"00\") & TEXT(HOUR(NOW()), \"00\") & TEXT(MINUTE(NOW()), \"00\")",
+      "public_key": "",
+      "submission_url": "",
+      "default_language": "english"
+    }
+  ]
+}
