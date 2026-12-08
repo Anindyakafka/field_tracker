@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+~$*
+*.tmp
+tests/artifacts/
+archive/initial_checks/*.xlsx

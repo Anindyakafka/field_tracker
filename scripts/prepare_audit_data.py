@@ -16,7 +16,9 @@ def main():
     args=p.parse_args()
     # Sidecar allows CSV alignment without spreadsheet libraries.
     import json
-    headers=json.loads(Path(__file__).with_name('raw_headers.json').read_text())
+    config=Path(__file__).resolve().parent
+    if not (config/'raw_headers.json').exists():config=config.parent/'config'
+    headers=json.loads((config/'raw_headers.json').read_text())
     suffix=args.source.suffix.lower()
     if suffix=='.csv':
         with args.source.open(encoding='utf-8-sig',newline='') as f:rows=list(csv.DictReader(f))
@@ -41,6 +43,7 @@ def main():
     dest=args.out or args.source.with_name(args.source.stem+'_tracker_aligned.xlsx')
     if dest.resolve()==args.source.resolve():p.error('Output must differ from source.')
     if dest.exists():p.error(f'Output already exists: {dest}. Choose another --out path.')
+    dest.parent.mkdir(parents=True,exist_ok=True)
     if dest.suffix.lower()=='.csv':
         with dest.open('w',encoding='utf-8-sig',newline='') as f:
             writer=csv.DictWriter(f,fieldnames=headers);writer.writeheader();writer.writerows(normalized)
@@ -48,7 +51,7 @@ def main():
         import openpyxl
         from datetime import datetime
         wb=openpyxl.Workbook();ws=wb.active;ws.title='aligned_data';ws.append(headers)
-        numeric=set(json.loads(Path(__file__).with_name('numeric_fields.json').read_text()))
+        numeric=set(json.loads((config/'numeric_fields.json').read_text()))
         for row in normalized:
             vals=[]
             for h in headers:

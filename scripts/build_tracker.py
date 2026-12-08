@@ -1,7 +1,7 @@
 """Build portable audit trackers from the supplied workbook and audit schemas."""
 from pathlib import Path
-from copy import copy
 from datetime import datetime
+import csv
 import json
 import openpyxl as xl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -14,8 +14,8 @@ from openpyxl.utils import get_column_letter as L
 ROOT = Path(__file__).resolve().parents[1]
 CAP = 5000
 END = CAP + 1
-schema = json.loads((ROOT/'tracker_checks'/'form_schema.json').read_text(encoding='utf-8'))
-old = json.loads((ROOT/'tracker_checks'/'data_schema.json').read_text())
+schema = json.loads((ROOT/'config'/'form_schema.json').read_text(encoding='utf-8'))
+old = json.loads((ROOT/'data'/'processed'/'bihar_audit_records.json').read_text(encoding='utf-8'))
 RAW = list(old['columns']) + ['asset_gps', 'surveyor_name']
 HELPERS = ['_asset', '_date', '_timestamp', '_surveyor', '_gp', '_block', '_type',
            '_sample', '_submission', '_latest', '_photo', '_gps', '_review', '_minutes']
@@ -27,6 +27,16 @@ line = Side(style='thin',color='D7DDE5')
 TYPES = ['irrigation_canal_or_micro_irrigation','water_conservation_harvesting',
          'water_body_renovation','drought_proofing_or_plantation','road_rural_connectivity',
          'rural_sanitation','individual_beneficiary_work']
+with (ROOT/'data/raw/odisha/odisha_assets_prefill.csv').open(encoding='utf-8-sig',newline='') as f:
+    SAMPLE=list(csv.DictReader(f))
+if len(SAMPLE)>CAP or len({x['assetid_key'] for x in SAMPLE})!=len(SAMPLE):
+    raise ValueError('Assignment sample exceeds capacity or has duplicate asset IDs.')
+for row in SAMPLE:
+    if not all(row[k].strip() for k in ['assetid_key','block','gram_panchayat','asset_code']):
+        raise ValueError('Assignment sample has missing IDs or grouping fields.')
+    if row['gp_role'] not in ['main','buffer'] or row['asset_role'] not in ['main','buffer']:
+        raise ValueError('Unknown sample role; review the assignment mapping.')
+PANEL_TYPES=TYPES
 
 def q(v): return '"'+str(v).replace('"','""')+'"'
 def ref(n,r): return f'{COL[n]}{r}'
@@ -105,7 +115,7 @@ FINDINGS = [
 def target(pairs):
     # Target denominator is an explicit assignment roster, never an inferred survey count.
     mapping={'_type':'D','_sample':'E','_gp':'C','_block':'B'}
-    args=['\'Asset List\'!$A$2:$A$5001','"<>"']
+    args=['\'Asset List\'!$A$2:$A$5001','"<>"',"'Asset List'!$AB$2:$AB$5001",'1']
     for n,v in pairs:
         if n in mapping: args += [f"'Asset List'!${mapping[n]}$2:${mapping[n]}$5001",v]
     expr='COUNTIFS('+','.join(args)+')'
@@ -118,12 +128,13 @@ def assigned(pairs):
 def dashboard(w,name,metrics,template,gp_table=False):
     s=init_sheet(w,name,template);s.freeze_panes='C6'
     s.column_dimensions['A'].width=17;s.column_dimensions['B'].width=29
-    for c in range(3,43):s.column_dimensions[L(c)].width=11
+    last_col=2+5*(len(PANEL_TYPES)+1)
+    for c in range(3,last_col+1):s.column_dimensions[L(c)].width=11
     merge(s,1,1,4,2,'Asset audit\n'+('Progress' if metrics is PROGRESS else 'Findings')+'\nLatest submission per asset',PALETTE[0])
-    merge(s,1,3,1,42,name+' | '+w['SurveyCTO_lookup_sheet']['B2'].value,PALETTE[0])
+    merge(s,1,3,1,last_col,name+' | '+w['SurveyCTO_lookup_sheet']['B2'].value,PALETTE[0])
     s.row_dimensions[1].height=30
-    for i in range(8):
-        c=3+i*5; fill=PALETTE[i]
+    for i in range(len(PANEL_TYPES)+1):
+        c=3+i*5; fill=PALETTE[i%len(PALETTE)]
         value='Overall' if i==0 else f"=SurveyCTO_lookup_sheet!G{i+1}"
         merge(s,2,c,3,c+4,value,fill)
         merge(s,4,c,4,c+1,'Main sample',fill);merge(s,4,c+2,4,c+3,'Buffer sample',fill)
@@ -143,7 +154,7 @@ def dashboard(w,name,metrics,template,gp_table=False):
                 if offset<4:
                     den=count([('_latest','1')]+cp)
                     put(s,r,c+offset+1,'='+f'IFERROR({L(c+offset)}{r}/{den},"")' if kind not in ['coverage','target'] else None,fill,fmt='0.0%')
-    merge(s,27,1,28,42,'Counts = latest submitted assets, except submission records. % = share of latest submitted assets in that panel. Blank means no denominator. Coverage counts only assigned IDs; it is blank until an assignment roster is entered. Main / buffer refer to asset_status 1 / 2, not construction quality.',PALETTE[0])
+    merge(s,27,1,28,last_col,'Counts = latest submitted assets, except submission records. % = share of submitted assets within each panel. Targets use active GP scope (lookup B4). Main / buffer distinguish asset roles (status 1 / 2); GP role is a separate assignment field. Coverage counts only active assigned IDs.',PALETTE[0])
     s.row_dimensions[27].height=30;s.row_dimensions[28].height=22
     if gp_table:
         merge(s,31,1,31,26,'Progress by Block and Gram Panchayat | Includes unvisited GPs in Asset List',PALETTE[1])
@@ -162,7 +173,7 @@ def dashboard(w,name,metrics,template,gp_table=False):
         s.auto_filter.ref='A33:Z233'
         s.conditional_formatting.add('F34:F233',CellIsRule(operator='greaterThanOrEqual',formula=['1'],fill=PatternFill('solid',fgColor='DDEEDB')))
     s.print_title_rows='1:5';s.print_options.horizontalCentered=True
-    s.print_area=f'A1:AP{233 if gp_table else 28}'
+    s.print_area=f'A1:{L(last_col)}{233 if gp_table else 28}'
     return s
 
 def productivity(w,name,qa,template):
@@ -195,7 +206,9 @@ def productivity(w,name,qa,template):
     s.print_title_rows='1:3';s.print_area='A1:Z108'
 
 def build(example=False):
-    template=xl.load_workbook(ROOT/'ww_main_survey_tracker.xlsx')
+    global PANEL_TYPES
+    PANEL_TYPES=TYPES if example else sorted({x['asset_code'] for x in SAMPLE})
+    template=xl.load_workbook(ROOT/'templates'/'ww_main_survey_tracker.xlsx')
     w=xl.Workbook();w.remove(w.active)
     data=init_sheet(w,'data'); roster=init_sheet(w,'Asset List'); lookup=init_sheet(w,'SurveyCTO_lookup_sheet')
     # Additional helper: assignment membership, calculated without a macro or external link.
@@ -238,27 +251,51 @@ def build(example=False):
           '_gps':f'IF({key}="",0,IF(OR(AND(ISNUMBER({a("asset_gpslatitude")}),ISNUMBER({a("asset_gpslongitude")}),ABS({a("asset_gpslatitude")})<=90,ABS({a("asset_gpslongitude")})<=180),AND({gps}<>"",ISNUMBER(SEARCH(" ",{gps})))),1,0))',
           '_review':f'IF({key}="",0,IF(OR({a("_asset")}="",{a("_gp")}="",{a("_block")}="",{a("_type")}="",{a("asset_exists")}="",{a("enumerator_confidence")}=3,AND({a("asset_exists")}=1,OR({a("_photo")}=0,{a("_gps")}=0)),{a("_date")}<=0,{a("_timestamp")}<=0,AND({a("_sample")}<>1,{a("_sample")}<>2)),1,0))',
           '_minutes':f'IF(OR({a("starttime")}="",{a("endtime")}=""),"",IFERROR(({parse(a("endtime"))}-{parse(a("starttime"))})*1440,""))',
-          '_assigned':f'IF({a("_asset")}="",0,IF(COUNTIF(\'Asset List\'!$A$2:$A$5001,{a("_asset")})>0,1,0))'
+          '_assigned':f'IF({a("_asset")}="",0,IF(COUNTIFS(\'Asset List\'!$A$2:$A$5001,{a("_asset")},\'Asset List\'!$AB$2:$AB$5001,1)>0,1,0))'
         }
         for n,f in fs.items():data.cell(r,COLS.index(n)+1,'='+f)
     # Mark helper columns visibly; do not rely on protection surviving a Sheets conversion.
     for n in COLS[len(RAW):]:data.column_dimensions[COL[n]].hidden=True
     for n in ['asset_id','asset_id2','key','deviceid']:data.column_dimensions[COL[n]].width=28
     data.conditional_formatting.add(f'{COL["asset_exists"]}2:{COL["asset_exists"]}{END}',CellIsRule(operator='equal',formula=['2'],fill=PatternFill('solid',fgColor='F9E3E7')))
-    for j,h in enumerate(['asset_id','block','gram_panchayat','asset_type','asset_status','assigned_surveyor','assignment_note'],1):put(roster,1,j,h,PALETTE[1],True)
-    for c in range(1,8):roster.column_dimensions[L(c)].width=28
-    roster.freeze_panes='B2';roster.auto_filter.ref='A1:G5001'
+    assignment_headers=['asset_id','block','gram_panchayat','asset_type','asset_status','assigned_surveyor','assignment_note',
+                        'asset_class','district','gp_role','asset_role','period','workcode','assetname','latitude','longitude',
+                        'gp_order_in_block','buffer_order_block','order_in_gp','slot','category','subcategory','fy','photo_date',
+                        'image_path1','photo_2_older','group_no','active','submitted','last_survey_date','audit_status']
+    for j,h in enumerate(assignment_headers,1):put(roster,1,j,h,PALETTE[1] if j<28 else PALETTE[0],True)
+    for c in range(1,len(assignment_headers)+1):roster.column_dimensions[L(c)].width=24
+    roster.row_dimensions[1].height=38
+    roster.freeze_panes='D2';roster.auto_filter.ref='A1:AE5001'
+    if not example:
+        for r,row in enumerate(SAMPLE,2):
+            values=[row['assetid_key'],row['block'],row['gram_panchayat'],row['asset_code'],1 if row['asset_role']=='main' else 2,'','',
+                    row['asset_class4'],row['district'],row['gp_role'],row['asset_role'],row['period'],row['workcode'],row['assetname']]
+            values += [float(row[n]) if row[n].strip() else None for n in ['latitude','longitude']]
+            values += [int(row[n]) if row[n].strip() else None for n in ['gp_order_in_block','buffer_order_block','order_in_gp']]
+            values += [row[n] for n in ['slot','category','subcategory','fy','photo_date','image_path1','photo_2_older','group_no']]
+            for c,v in enumerate(values,1):put(roster,r,c,v,PALETTE[1] if row['gp_role']=='main' else PALETTE[2])
+            roster.cell(r,1).number_format='@'
+    for r in range(2,END+1):
+        roster.cell(r,28,f'=IF(A{r}="","",IF(OR(SurveyCTO_lookup_sheet!$B$4="all",J{r}=SurveyCTO_lookup_sheet!$B$4),1,0))')
+        roster.cell(r,29,f'=IF(A{r}="","",{count([("_asset",f"A{r}"),("_latest","1")])})')
+        roster.cell(r,30,f'=IF(OR(A{r}="",AC{r}=0),"",SUMIFS({rng("_date")},{rng("_asset")},A{r},{rng("_latest")},1))').number_format='dd mmm yyyy'
+        review=count([('_asset',f'A{r}'),('_latest','1'),('_review','1')])
+        roster.cell(r,31,f'=IF(A{r}="","",IF(AC{r}=0,"Not visited",IF({review}>0,"Review","Submitted")))')
     dv=DataValidation(type='list',formula1='"1,2"');dv.errorTitle='Use numeric sample codes';dv.error='1 = main; 2 = buffer';dv.showErrorMessage=True;roster.add_data_validation(dv);dv.add('E2:E5001')
     roster.conditional_formatting.add('A2:A5001',FormulaRule(formula=['AND(A2<>"",COUNTIF($A$2:$A$5001,A2)>1)'],fill=PatternFill('solid',fgColor='F9E3E7')))
-    roster['A1'].comment=Comment('Optional assignment roster, one row per asset ID, stored as text. Needed for targets, unvisited GPs, and coverage. No Odisha assignment roster was supplied. Duplicate asset IDs must be removed before using coverage.','Tracker')
+    roster['A1'].comment=Comment('One row per sampled asset, imported from odisha_assets_prefill.csv for Odisha. Asset role sets status 1/2; GP role is stored separately. Active GP scope is set in lookup B4. Duplicate IDs must be resolved before reading coverage.','Tracker')
     # Lookup sheet doubles as instructions and a transparent settings area.
     put(lookup,1,1,'GP (automatic)',PALETTE[0],True);put(lookup,1,2,'Block / settings',PALETTE[0],True)
     # Settings are placed away from automatic lookup tables.
     lookup['B2']='Bihar example' if example else 'Odisha';lookup['B3']=f'=IF(MAX({rng("_date")})=0,TODAY(),MAX({rng("_date")}))';lookup['B3'].number_format='dd mmm yyyy'
+    settings=json.loads((ROOT/'config'/'tracker_settings.json').read_text())
+    lookup['B4']='all' if example else settings['odisha_gp_scope']
+    lookup['B4'].comment=Comment('GP scope for targets: main, buffer, or all. Asset main/buffer role remains separate. Submitted findings still include every received record.','Tracker')
+    scope_validation=DataValidation(type='list',formula1='"main,buffer,all"');lookup.add_data_validation(scope_validation);scope_validation.add('B4')
     # GP output block belongs in A/B from row 6; reserved settings rows 2:3.
     put(lookup,1,4,'Surveyor / device (automatic)',PALETTE[0],True)
     put(lookup,1,7,'Asset type panels (editable)',PALETTE[2],True)
-    for r,v in enumerate(TYPES,2):lookup.cell(r,7,v)
+    for r,v in enumerate(PANEL_TYPES,2):lookup.cell(r,7,v)
     put(lookup,1,10,'Device ID (optional roster)',PALETTE[1],True);put(lookup,1,11,'Surveyor name',PALETTE[1],True)
     put(lookup,1,13,'Read before use',PALETTE[2],True)
     instructions=[
@@ -272,10 +309,10 @@ def build(example=False):
       'Asset counts/findings keep the latest submissiondate per asset_id. Ties keep the last row. Blank asset IDs do not count as assets; see QA totals.',
       'asset_completed = physical construction status. This form has no audit-completion indicator; a submission is not certified audit completion.',
       'asset_status 1 = completed (main sample); 2 = completed_buffer (buffer). Never infer audit completion from these codes.',
-      'Asset List is blank because the Odisha assignment preload was not supplied. Enter unique asset_id, block, gram_panchayat, asset_type, numeric asset_status for every assigned asset.',
+      'Odisha Asset List contains all 1,289 sample assets. B4 chooses active GP scope: main, buffer, all. Main GP and main asset are separate roles; columns J and K preserve both.',
       'Targets count assignment rows. Coverage = latest submitted assigned IDs / assigned assets. Fix duplicate roster IDs highlighted pink before reading coverage.',
       'The GP list includes data and Asset List. Up to 200 block/GP combinations, 100 surveyors/devices; increase formulas if these limits are exceeded.',
-      'The overall type panel includes every type. Seven detail panels use G2:G8; replace them if Odisha uses different asset codes. Omitted types remain in Overall.',
+      'The Odisha dashboards include all ten sample asset codes, using the same grouped count/percentage layout. Lookup G2:G11 controls their labels; Bihar retains its original seven types.',
       'Daily productivity uses survey_date_scto, not upload date. All seven calendar days, including zero-work days, enter the weekly average.',
       'The form has no surveyor field. Optional raw surveyor_name takes precedence; otherwise J:K maps device IDs to names, otherwise the device ID is displayed.',
       'Review flags: missing asset ID, GP, block, type, existence, date, submission timestamp, invalid sample code, low enumerator confidence, or photo/GPS missing for an existing asset.',
@@ -291,7 +328,6 @@ def build(example=False):
     # A combined GP source accommodates unvisited roster GPs; use a composite block/GP key.
     put(lookup,1,15,'GP source key (automatic)',PALETTE[0],True)
     for r in range(2,END+1):
-        lookup.cell(r,15,f'=IF({ref("_gp",r)}="","",{ref("_block",r)}&" | "&{ref("_gp",r)})'.replace('IF(','IF(',1))
         # These formulas are on the lookup sheet; explicitly qualify data references.
         lookup.cell(r,15,f'=IF(data!{ref("_gp",r)}="","",data!{ref("_block",r)}&" | "&data!{ref("_gp",r)})')
         lookup.cell(r+CAP,15,f'=IF(\'Asset List\'!C{r}="","",\'Asset List\'!B{r}&" | "&\'Asset List\'!C{r})')
@@ -328,6 +364,7 @@ def build(example=False):
     w._sheets=[w[n] for n in order]
     w.calculation=CalcProperties(calcId=191029,fullCalcOnLoad=True)
     w.active=1
+    (ROOT/'output').mkdir(exist_ok=True)
     dest=ROOT/'output'/('Bihar_Asset_Audit_Example.xlsx' if example else 'Odisha_Asset_Audit_Tracker.xlsx')
     w.save(dest);print(dest)
 

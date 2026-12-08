@@ -1,6 +1,6 @@
 ASSET AUDIT TRACKER
 
-Odisha_Asset_Audit_Tracker.xlsx is the blank field workbook.
+Odisha_Asset_Audit_Tracker.xlsx contains all 1,289 sampled assignments; its submission data sheet starts empty.
 Bihar_Asset_Audit_Example.xlsx contains the 53 historical asset-audit submissions.
 Both keep nine sheets, the template's grouped dashboard layout, and pastel coding.
 
@@ -15,7 +15,8 @@ with asset_gps and optional surveyor_name added. The Odisha form's asset_present
 and export KEY are normalized to asset_present_mis and key.
 
 To align an export:
-  python prepare_audit_data.py your_export.csv
+  python scripts/prepare_audit_data.py your_export.csv --out data/processed/aligned.xlsx
+(In the ZIP package use python prepare_audit_data.py your_export.csv instead.)
 The script produces a typed XLSX so IDs remain text and response codes are numeric.
 Open that aligned workbook, copy its data rows, then clear previous RAW data values
 only in the tracker, and paste the aligned values from A2.
@@ -27,9 +28,14 @@ Use the XLSX import option in prepare_audit_data.py to retain dates as entered.
 SurveyCTO numeric codes should be exported as codes, not value labels.
 
 ASSIGNMENTS AND SURVEYORS
-No Odisha assignment preload was supplied. Enter its unique asset IDs in Asset List,
-with block, gram_panchayat, asset_type and asset_status (1 main; 2 buffer).
-Coverage stays blank without an assigned denominator. Duplicate roster IDs are pink.
+The Odisha assignment preload is loaded into Asset List: 1,289 unique assets in
+83 GPs and 10 blocks. GP role (50 main / 33 buffer GPs) and asset role (664 main /
+625 buffer assets) are separate fields. asset_status maps asset_role main=1, buffer=2.
+Lookup B4 selects main, buffer, or all GPs for targets; all GPs are initially active.
+Main-GP scope has 400 main assets + 377 buffer assets. Read the Main sample target
+for the 400 primary assets. All-GP scope has 664 main + 625 buffer assets.
+Asset List active/submitted/last_survey_date/audit_status update from incoming data.
+Coverage uses active assigned IDs. Duplicate roster IDs are pink.
 The assignment list must contain one row per asset; remove duplicates before using targets.
 
 The form has no surveyor identity field. Enter device-to-surveyor names in lookup
@@ -42,14 +48,15 @@ as additional submissions. Asset dashboards use the latest submissiondate per as
 ties use the last row. Missing asset IDs are shown in lookup QA checks.
 asset_completed measures physical construction; the form has no audit-complete flag.
 Percentages are shares of submitted assets within each panel, not completion rates.
-Coverage counts submitted IDs that occur in the assignment roster.
+Coverage counts submitted IDs that occur in the active assignment roster.
 QA evidence checks presence only; they do not certify photo or GPS authenticity.
 In the Bihar source, 24 historical records have no asset_exists response. Those are
 reported as missing responses; their other findings remain visible as recorded.
 
 The reference date in lookup B3 starts at the latest survey date. Replace it with
 =TODAY() for monitoring the current calendar week. Blank Odisha starts at TODAY().
-Seven type detail panels are editable in lookup G2:G8; Overall always counts all types.
+Odisha has ten type panels in lookup G2:G11; Bihar has seven in G2:G8.
+Overall always counts all types. Odisha uses the actual sample asset_code values.
 GP tables support 200 block/GP combinations; productivity supports 100 surveyors/devices.
 The lookup sheet has full definitions, settings and data quality checks.
 
@@ -60,3 +67,9 @@ Odisha deployment. No tracker result should be read as proof that the form valid
 asset_not_found_reason requires asset_exists=2 AND asset_present_MIS=2, while
 asset_present_MIS is only shown for asset_exists=1. That relevance is contradictory;
 the tracker does not depend on the reason field for its headline counts.
+
+REPOSITORY
+See README.md for the full directory map, field mappings and rebuild commands.
+Original data are in data/raw, the XLSForm in forms, and the tracker template in
+templates. Original contents are verified with SHA-256 checksums. The field ZIP
+places the helper and its JSON sidecars together for standalone use.

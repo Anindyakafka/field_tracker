@@ -1,0 +1,65 @@
+{
+  "source": "data/raw/odisha/odisha_assets_prefill.csv",
+  "sha256": "cecdcfd456eb924d3cfe000a96c229f255da1055645693a5f4886961a2fada59",
+  "assets": 1289,
+  "unique_asset_ids": 1289,
+  "districts": 3,
+  "blocks": 10,
+  "gps": 83,
+  "gp_counts_by_role": {
+    "main": 50,
+    "buffer": 33
+  },
+  "assets_by_gp_role": {
+    "main": 777,
+    "buffer": 512
+  },
+  "assets_by_asset_role": {
+    "main": 664,
+    "buffer": 625
+  },
+  "assets_by_class": {
+    "water_recharge": 476,
+    "plantation_land": 357,
+    "other": 347,
+    "water_extraction": 109
+  },
+  "assets_by_code": {
+    "WC": 313,
+    "DP": 357,
+    "RC": 49,
+    "IF": 235,
+    "WH": 163,
+    "IC": 109,
+    "RS": 20,
+    "LD": 35,
+    "OP": 3,
+    "AV": 5
+  },
+  "assets_by_period": {
+    "older": 643,
+    "newer": 646
+  },
+  "role_cross_tab": [
+    {
+      "gp_role": "main",
+      "asset_role": "main",
+      "assets": 400
+    },
+    {
+      "gp_role": "main",
+      "asset_role": "buffer",
+      "assets": 377
+    },
+    {
+      "gp_role": "buffer",
+      "asset_role": "main",
+      "assets": 264
+    },
+    {
+      "gp_role": "buffer",
+      "asset_role": "buffer",
+      "assets": 248
+    }
+  ]
+}
